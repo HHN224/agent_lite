@@ -402,11 +402,13 @@ def build_agent(args, api_key):
 
 
 def main():
-    args = parse_args()
-
-    # 优先加载项目根目录 .env（源码直跑场景），再兜底加载当前目录 .env（全局安装后任意目录启动）
+    # .env 必须先于参数解析加载：AGENT_SESSION 在 parse_args() 里作为 --session 的
+    # 默认值读取，顺序反了它会被静默忽略（CMD_API_KEY 在此之后才读，不受影响）。
+    # 优先加载项目根目录 .env（源码直跑场景），再兜底加载当前目录 .env（全局安装后任意目录启动）。
     load_dotenv(ENV_FILE)
     load_dotenv()
+
+    args = parse_args()
 
     key_name = "CMD_API_KEY" if args.provider == "commandcode" else "DEEPSEEK_API_KEY"
     api_key = os.getenv(key_name)

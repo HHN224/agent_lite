@@ -1,4 +1,6 @@
 import json
+import os
+import sys
 from unittest.mock import patch
 
 import httpx
@@ -121,6 +123,30 @@ def test_main_selects_commandcode_key_without_deepseek_key(monkeypatch, tmp_path
     monkeypatch.setattr(cli, "run_tui", lambda **kw: kw["agent_factory"]())
     cli.main()
     assert received == ["goat-test"]
+
+
+def test_main_loads_env_before_parse_args(monkeypatch, tmp_path):
+    """AGENT_SESSION 写在 .env 里也要生效：.env 加载先于 parse_args 读取环境默认值。
+
+    回归点：此前 load_dotenv 在 parse_args 之后执行，AGENT_SESSION 作为 --session
+    默认值在解析时读取，导致 .env 里的 AGENT_SESSION 被静默忽略。
+    """
+    from coding_agent import __main__ as cli
+    env_file = tmp_path / ".env"
+    env_file.write_text("CMD_API_KEY=env-key\nAGENT_SESSION=abc123\n", encoding="utf-8")
+    monkeypatch.setattr(cli, "ENV_FILE", env_file)
+    monkeypatch.setattr(sys, "argv", ["agent-lite"])
+    seen = {}
+    monkeypatch.setattr(cli, "_HAS_TUI", True)
+    monkeypatch.setattr(cli, "build_agent", lambda args, key: seen.update(session=args.session, key=key))
+    monkeypatch.setattr(cli, "run_tui", lambda **kw: kw["agent_factory"]())
+    # patch.dict 隔离整个进程环境：dotenv 直接写进 os.environ 的值（monkeypatch 追踪不到）
+    # 在 with 块结束后整体回滚，不污染后续用例；内部先清掉同名值确保取自临时 .env
+    with patch.dict(os.environ):
+        os.environ.pop("CMD_API_KEY", None)
+        os.environ.pop("AGENT_SESSION", None)
+        cli.main()
+    assert seen == {"session": "abc123", "key": "env-key"}
 
 
 # --------------------------------------------------------------------------- #
