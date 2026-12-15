@@ -15,3 +15,6 @@ sessions/
 
 # 工具全文写盘（工作目录内的 Agent 状态目录，运行时生成）
 .agent-lite/
+
+# 本机个人配置（.local.json 按惯例不入库；共享的 settings.json 不受影响）
+.claude/settings.local.json

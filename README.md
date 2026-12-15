@@ -173,6 +173,7 @@ agent_lite/
 | 上下文如何计量与压缩 | [Anchor + Delta](BLOG_Day3_Context_Anchor_Delta.md) · [上下文设计](docs/context-management-plan.md) |
 | WSL 沙箱的设计与准备 | [WSL + Bubblewrap](BLOG_Day4_WSL_Bubblewrap_Sandbox.md) |
 | 中断后如何恢复会话 | [取消与历史恢复](BLOG_Day5_Esc_Cancel_Broken_History.md) |
+| `.env` 配置与启动参数 | [环境变量加载顺序](BLOG_Day7_Env_Load_Order.md) |
 | 页面验证与浏览器依赖 | [页面验证实现](coding_agent/browser.py) · [浏览器运行器](coding_agent/browser_runner.cjs) |
 | 离线评测与长任务 | [Eval Kit](agent_eval/README.md) · [长任务指南](agent_eval/docs/LONG_TASKS.md) |
 | 相关上下文管理调研 | [调研索引](docs/research/README.md) |
