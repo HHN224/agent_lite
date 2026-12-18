@@ -15,7 +15,7 @@ BashTool 注入一个 runner；runner 自己决定怎么隔离（以及是否隔
 import os
 import subprocess
 from abc import ABC, abstractmethod
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 from agent_core import ToolResult
 
@@ -93,12 +93,19 @@ def windows_to_wsl(path) -> str:
     例如 D:\\project space\\agent lite → /mnt/d/project space/agent lite。
     路径中的空格原样保留（由调用方在命令串里用引号包裹）。
     非盘符前缀（如 / 开头或 UNC）则原样返回，只反转分隔符。
+
+    解析用 PureWindowsPath（平台无关）：此前用平台相关的 Path，在 Linux 上
+    解析不出 "C:" 盘符，绝对路径会被当成相对路径 resolve 进当前目录。
+    绝对 Windows 路径不再重复 resolve；只有相对路径才按宿主当前目录解析。
     """
-    resolved = str(Path(path).resolve())
-    drive, sep, rest = resolved.partition(":")
-    if not sep:
-        return resolved.replace("\\", "/")
-    return "/mnt/{}{}".format(drive.lower(), rest.replace("\\", "/"))
+    p = PureWindowsPath(path)
+    if not p.is_absolute():
+        p = PureWindowsPath(Path(path).resolve())
+    drive = p.drive
+    if not drive or drive.startswith("\\\\"):
+        return str(p).replace("\\", "/")
+    rest = str(p)[len(drive):]
+    return "/mnt/{}{}".format(drive[0].lower(), rest.replace("\\", "/"))
 
 
 def _decode_bytes(data) -> str:
