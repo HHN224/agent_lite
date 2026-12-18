@@ -31,25 +31,4 @@ jobs:
 
       - name: 失败摘要
         if: always()
-        run: |
-          python - <<'PY'
-          import os
-          import sys
-          import xml.etree.ElementTree as ET
-
-          path = "pytest-results.xml"
-          if not os.path.exists(path):
-              sys.exit(0)
-          root = ET.parse(path).getroot()
-          sections = []
-          for case in root.iter("testcase"):
-              for node in case.iter("failure"):
-                  sections.append(
-                      f"## {case.get('classname')}.{case.get('name')}\n"
-                      f"```\n{(node.text or '')[-3000:]}\n```"
-                  )
-          if sections:
-              summary = os.environ["GITHUB_STEP_SUMMARY"]
-              with open(summary, "a", encoding="utf-8") as f:
-                  f.write("## pytest 失败详情\n\n" + "\n\n".join(sections))
-          PY
+        run: python .github/pytest_summary.py pytest-results.xml
