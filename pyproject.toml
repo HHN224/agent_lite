@@ -9,7 +9,12 @@ description = "一个轻量级、可交互的 AI Agent 示例项目（pi agent �
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
-    "openai>=1.0",
+    # <3 上限：openai 3.x 改变了流式 socket 错误的异常分类， providers.py 的
+    # retryable 判定尚未适配（test_socket_error_during_stream_is_classified_for_recovery
+    # 在 3.x 下失败）；适配 3.x 后再放宽
+    "openai>=1.0,<3",
+    # providers.py 直接 import httpx，必须显式声明；openai 3.x 不再传递提供它
+    "httpx>=0.24",
     "python-dotenv>=1.0",
 ]
 
