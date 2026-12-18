@@ -4,6 +4,9 @@
 #   · Windows 控制台用例：skipif(os.name != "nt")，在 Linux 上跳过
 #   · 浏览器集成用例（tests/test_browser.py 的 @_needs_browser）：runner 上没有
 #     playwright 模块，browser_status() 探测失败自动 skip（本机开发环境覆盖它们）
+#
+# 失败详情会解析进 GitHub Step Summary（run 页 Summary 公开可见，无需登录），
+# 便于无认证环境下定位 CI 失败。
 name: tests
 
 on:
@@ -24,4 +27,29 @@ jobs:
         run: python -m pip install -e ".[dev,tui]"
 
       - name: 运行测试
-        run: python -m pytest -q
+        run: python -m pytest -q --junitxml=pytest-results.xml
+
+      - name: 失败摘要
+        if: always()
+        run: |
+          python - <<'PY'
+          import os
+          import sys
+          import xml.etree.ElementTree as ET
+
+          path = "pytest-results.xml"
+          if not os.path.exists(path):
+              sys.exit(0)
+          root = ET.parse(path).getroot()
+          sections = []
+          for case in root.iter("testcase"):
+              for node in case.iter("failure"):
+                  sections.append(
+                      f"## {case.get('classname')}.{case.get('name')}\n"
+                      f"```\n{(node.text or '')[-3000:]}\n```"
+                  )
+          if sections:
+              summary = os.environ["GITHUB_STEP_SUMMARY"]
+              with open(summary, "a", encoding="utf-8") as f:
+                  f.write("## pytest 失败详情\n\n" + "\n\n".join(sections))
+          PY
