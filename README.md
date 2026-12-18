@@ -6,6 +6,7 @@
 
 Python 实现 · 流式工具调用 · 会话恢复 · 长对话上下文管理
 
+[![Tests](https://github.com/HHN224/agent_lite/actions/workflows/tests.yml/badge.svg)](https://github.com/HHN224/agent_lite/actions/workflows/tests.yml)
 [![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](pyproject.toml)
 [![Textual](https://img.shields.io/badge/UI-Textual-7656D6?style=for-the-badge)](coding_agent/tui.py)
 [![Version](https://img.shields.io/badge/Version-0.1.0-3B82F6?style=for-the-badge)](pyproject.toml)

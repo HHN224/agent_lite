@@ -1,0 +1,27 @@
+# 每次推送 / PR 跑全量测试。
+#
+# 平台差异由现有 skipif 机制自动处理，不需要在 CI 里排除任何用例：
+#   · Windows 控制台用例：skipif(os.name != "nt")，在 Linux 上跳过
+#   · 浏览器集成用例（tests/test_browser.py 的 @_needs_browser）：runner 上没有
+#     playwright 模块，browser_status() 探测失败自动 skip（本机开发环境覆盖它们）
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 安装依赖
+        run: python -m pip install -e ".[dev,tui]"
+
+      - name: 运行测试
+        run: python -m pytest -q
