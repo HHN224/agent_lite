@@ -23,6 +23,12 @@ def main() -> int:
                 f"## {case.get('classname')}.{case.get('name')}\n\n"
                 f"```\n{(node.text or '')[-3000:]}\n```"
             )
+            # 同时发 ::error 工作流命令 → 变成 check-run annotation，
+            # 匿名（未登录）也能通过 Checks API 读到失败用例名与简因
+            title = f"{case.get('classname')}.{case.get('name')}"[:200]
+            brief = (node.get("message") or node.get("type") or "assertion failed")
+            brief = brief.replace("\r", " ").replace("\n", " ")[:300]
+            print(f"::error title={title}::{brief}", flush=True)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if sections and summary:
         with open(summary, "a", encoding="utf-8") as f:
