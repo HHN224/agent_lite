@@ -227,8 +227,14 @@ class OpenAIProvider(LLMProvider):
         except OpenAIError as e:
             status = e.status_code if isinstance(e, APIStatusError) else None
             retryable = isinstance(e, APIConnectionError) or status in (408, 409, 429) or (status is not None and status >= 500)
-            raise ProviderError(f"模型 API 错误: {e}", retryable=retryable,
-                                code=f"http_{status}" if status else type(e).__name__) from e
+            code = f"http_{status}" if status else type(e).__name__
+            # openai 3.x 起把流中的 httpx 传输错误也包装成 APIConnectionError
+            # （2.x 时裸 httpx 错误会逃逸到下面的 httpx.TransportError 分支）。
+            # 凡由传输层错误引起的中断统一归类为 stream_transport，
+            # 两个 SDK 大版本的分类保持一致；retryable 判定不受影响。
+            if isinstance(e, APIConnectionError) and isinstance(e.__cause__, httpx.TransportError):
+                code = "stream_transport"
+            raise ProviderError(f"模型 API 错误: {e}", retryable=retryable, code=code) from e
         except httpx.TransportError as e:
             # Streaming reads can escape the SDK's normal exception wrapping.
             raise ProviderError(f"模型流连接中断: {e}", retryable=True, code="stream_transport") from e

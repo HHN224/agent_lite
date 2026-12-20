@@ -1,4 +1,4 @@
 # 与 pyproject.toml 的 dependencies 保持一致（不含可选依赖：dev 的 pytest、tui 的 textual）
-openai>=1.0,<3
+openai>=1.0
 httpx>=0.24
 python-dotenv>=1.0
