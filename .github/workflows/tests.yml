@@ -29,6 +29,9 @@ jobs:
       - name: 运行测试
         run: python -m pytest -q --junitxml=pytest-results.xml
 
+      - name: agent_eval 自检
+        run: python agent_eval/selftest.py
+
       - name: 失败摘要
         if: always()
         run: python .github/pytest_summary.py pytest-results.xml
