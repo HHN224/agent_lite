@@ -1,11 +1,12 @@
-# 每次推送 / PR 跑全量测试。
+# 每次推送 / PR 在 Linux 与 Windows 上各跑一轮全量测试。
 #
 # 平台差异由现有 skipif 机制自动处理，不需要在 CI 里排除任何用例：
-#   · Windows 控制台用例：skipif(os.name != "nt")，在 Linux 上跳过
-#   · 浏览器集成用例（tests/test_browser.py 的 @_needs_browser）：runner 上没有
-#     playwright 模块，browser_status() 探测失败自动 skip（本机开发环境覆盖它们）
+#   · Windows 专属用例（win32 TUI 驱动、控制台解析）：skipif(os.name != "nt")，
+#     在 Linux 上跳过、在 Windows runner 上原生执行
+#   · 浏览器集成用例（tests/test_browser.py 的 @_needs_browser）：两个 runner 都
+#     没有 playwright 模块，browser_status() 探测失败自动 skip（本机开发环境覆盖）
 #
-# 失败详情会解析进 GitHub Step Summary（run 页 Summary 公开可见，无需登录），
+# 失败详情会解析进 GitHub Step Summary 并发 ::error annotation（匿名可读），
 # 便于无认证环境下定位 CI 失败。
 name: tests
 
@@ -15,7 +16,11 @@ on:
 
 jobs:
   pytest:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
 
